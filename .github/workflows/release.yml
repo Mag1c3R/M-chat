@@ -1,0 +1,17 @@
+name: Release
+# The two built files arrive in the "release" branch; this turns them into a release.
+on:
+  push:
+    branches: [release]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=$(ls M-chat-*.apk); version=${apk#M-chat-}; version=${version%.apk}
+          gh release create "v$version" "M-chat-$version.apk" "M-chat-$version.ipa" --target main --title "M-chat $version" --notes "APK для Android и IPA для iPhone. IPA нужно подписать своим сертификатом."
